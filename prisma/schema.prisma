@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  name      String
+  styleJson String?  // we'll add styles later
+  createdAt DateTime @default(now())
+}
+
+enum DeploymentStatus {
+  PROVISIONING
+  HEALTHY
+  DEGRADED
+  STOPPED
+}
+
+model Customer {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  createdAt   DateTime      @default(now())
+  deployments Deployment[]
+}
+
+model Deployment {
+  id            String            @id @default(cuid())
+  customerId    String
+  customer      Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name          String
+  region        String?           // ex: "us-east-1"
+  agentVersion  String?           // desired agent version
+  status        DeploymentStatus  @default(PROVISIONING)
+  createdAt     DateTime          @default(now())
+}
